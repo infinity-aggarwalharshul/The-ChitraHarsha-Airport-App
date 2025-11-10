@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The ChitraHarsha Vimana - Future-Ready Airport</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            animation: {
+              "gradient-x": "gradient-x 3s ease infinite",
+              fadeIn: "fadeIn 0.3s ease-in-out",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      // Mock Firebase and Lucide React for demo purposes
+      const { useState, useEffect, useRef } = React;
+
+      // Mock Firebase functions
+      const initializeApp = (config) => ({ config });
+      const getAuth = (app) => ({ app });
+      const getFirestore = (app) => ({ app });
+      const signInWithEmailAndPassword = async (auth, email, password) => {
+        return { user: { uid: "demo-user", email, displayName: "Demo User" } };
+      };
+      const createUserWithEmailAndPassword = async (auth, email, password) => {
+        return { user: { uid: "demo-user", email, displayName: "Demo User" } };
+      };
+      const updateProfile = async (user, profile) => {};
+      const signOut = async (auth) => {};
+      const onAuthStateChanged = (auth, callback) => {
+        setTimeout(() => callback(null), 100);
+        return () => {};
+      };
+      const doc = (db, collection, id) => ({ db, collection, id });
+      const getDoc = async (docRef) => ({ exists: () => false });
+      const setDoc = async (docRef, data) => {};
+
+      // Mock Lucide React icons
+      const LucidePlane = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideLeaf = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideBrainCircuit = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideShieldCheck = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideCoins = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideUsers = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideQrCode = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideBarChart3 = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideLogOut = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideMenu = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideX = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideUserCircle = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideBuilding2 = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideBriefcase = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideGlobe2 = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideCpu = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideMessageSquare = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideKeyRound = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideLanguages = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideTrendingUp = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideCreditCard = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideLock = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideInfo = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideHelpCircle = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideFileText = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideShieldAlert = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideActivity = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideEye = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+      const LucideCheck = ({ className, size = 24 }) => (
+        <div
+          className={className}
+          style={{ width: size, height: size, background: "currentColor" }}
+        ></div>
+      );
+
+      // Mock Recharts components
+      const ResponsiveContainer = ({ children, width, height }) => (
+        <div style={{ width, height }}>{children}</div>
+      );
+      const AreaChart = ({ children, data }) => (
+        <div className="bg-slate-800 rounded p-4">
+          Chart: {data?.length} data points
+        </div>
+      );
+      const LineChart = ({ children, data }) => (
+        <div className="bg-slate-800 rounded p-4">
+          Line Chart: {data?.length} data points
+        </div>
+      );
+      const BarChart = ({ children, data }) => (
+        <div className="bg-slate-800 rounded p-4">
+          Bar Chart: {data?.length} data points
+        </div>
+      );
+      const PieChart = ({ children }) => (
+        <div className="bg-slate-800 rounded p-4">Pie Chart</div>
+      );
+      const CartesianGrid = () => null;
+      const XAxis = () => null;
+      const YAxis = () => null;
+      const Tooltip = () => null;
+      const Legend = () => null;
+      const Area = () => null;
+      const Line = () => null;
+      const Bar = () => null;
+      const Pie = () => null;
+      const Cell = () => null;
+
+      // Firebase config
+      const firebaseConfig = {
+        apiKey: "demo-api-key",
+        authDomain: "demo-project.firebaseapp.com",
+        projectId: "demo-project-id",
+        storageBucket: "demo-project.appspot.com",
+        messagingSenderId: "123456789",
+        appId: "demo-app-id",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      // Constants
+      const DEPARTMENTS = [
+        "HR (Human Resources)",
+        "Finance",
+        "CEO Office",
+        "Brainstorming",
+        "Data Analyst",
+        "Data Scientist",
+        "R&D (Research & Dev)",
+        "Shareholders",
+        "Meeting Ops",
+        "CCTV Monitoring",
+        "Interior Design",
+        "Transportation",
+        "Emergency Response",
+        "Cleaning Staff",
+      ];
+
+      const MOCK_BUDGET_DATA = [
+        { name: "Jan", budget: 2.26, actual: 2.1 },
+        { name: "Feb", budget: 2.26, actual: 2.3 },
+        { name: "Mar", budget: 2.26, actual: 2.22 },
+      ];
+
+      const GREEN_METRICS = [
+        { name: "Mon", solar: 4000, recycled: 2400, carbonSaved: 2400 },
+        { name: "Tue", solar: 3000, recycled: 1398, carbonSaved: 2210 },
+        { name: "Wed", solar: 2000, recycled: 9800, carbonSaved: 2290 },
+        { name: "Thu", solar: 2780, recycled: 3908, carbonSaved: 2000 },
+        { name: "Fri", solar: 1890, recycled: 4800, carbonSaved: 2181 },
+        { name: "Sat", solar: 2390, recycled: 3800, carbonSaved: 2500 },
+        { name: "Sun", solar: 3490, recycled: 4300, carbonSaved: 2100 },
+      ];
+
+      const SECURITY_DATA = [
+        { name: "Safe Traffic", value: 98.5 },
+        { name: "Threats Blocked", value: 1.5 },
+      ];
+
+      // Components
+      const GlowCard = ({ children, className = "" }) => (
+        <div
+          className={`bg-slate-900/80 border border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)] rounded-xl backdrop-blur-md p-6 ${className}`}
+        >
+          {children}
+        </div>
+      );
+
+      const LandingPage = ({ onViewChange }) => (
+        <div className="min-h-screen">
+          <div className="relative overflow-hidden bg-slate-950 py-24 sm:py-32">
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent"></div>
+            <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
+              <div className="mx-auto max-w-2xl text-center">
+                <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">
+                  The ChitraHarsha Vimana
+                </h1>
+                <p className="mt-4 text-xl text-emerald-100">
+                  Future-Ready. Eco-Powered. India First.
+                </p>
+                <p className="mt-6 text-lg leading-8 text-slate-300">
+                  Experience the world's first 100% Green Energy airport managed
+                  by advanced Quantum-ready AI. Seamless travel, secure careers,
+                  and sustainable operations.
+                </p>
+                <div className="mt-10 flex items-center justify-center gap-x-6">
+                  <button
+                    onClick={() => onViewChange("login")}
+                    className="rounded-full bg-emerald-500 px-8 py-3.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:bg-emerald-400 transition-all hover:scale-105 flex items-center"
+                  >
+                    <LucideUserCircle className="mr-2" size={20} /> Get Vimana
+                    ID
+                  </button>
+                  <button
+                    onClick={() => onViewChange("login")}
+                    className="rounded-full bg-slate-800 px-8 py-3.5 text-sm font-semibold text-white border border-slate-600 hover:bg-slate-700 transition-all flex items-center"
+                  >
+                    <LucideBriefcase className="mr-2" size={20} /> Apply for
+                    Jobs
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="py-24 bg-slate-900">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <GlowCard>
+                  <LucideLeaf className="h-12 w-12 text-emerald-500 mb-4" />
+                  <h3 className="text-xl font-bold text-white mb-2">
+                    Green Energy First
+                  </h3>
+                  <p className="text-slate-300">
+                    100% renewable energy powered operations with solar farms
+                    and waste-to-energy systems.
+                  </p>
+                </GlowCard>
+                <GlowCard>
+                  <LucideCpu className="h-12 w-12 text-cyan-500 mb-4" />
+                  <h3 className="text-xl font-bold text-white mb-2">
+                    AI-Powered Operations
+                  </h3>
+                  <p className="text-slate-300">
+                    Advanced ML algorithms and Vimana AI for seamless passenger
+                    experiences.
+                  </p>
+                </GlowCard>
+                <GlowCard>
+                  <LucideShieldCheck className="h-12 w-12 text-indigo-500 mb-4" />
+                  <h3 className="text-xl font-bold text-white mb-2">
+                    Quantum Security
+                  </h3>
+                  <p className="text-slate-300">
+                    Military-grade encryption and blockchain-verified digital
+                    identities.
+                  </p>
+                </GlowCard>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      const Navbar = ({ onViewChange, currentView }) => {
+        const [isOpen, setIsOpen] = useState(false);
+
+        const NavItem = ({ view, icon: Icon, label }) => (
+          <button
+            onClick={() => {
+              onViewChange(view);
+              setIsOpen(false);
+            }}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
+              currentView === view
+                ? "bg-emerald-500/20 text-emerald-400"
+                : "hover:bg-slate-800 text-slate-300"
+            }`}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </button>
+        );
+
+        return (
+          <nav className="bg-slate-950/90 border-b border-emerald-900/50 sticky top-0 z-50 backdrop-blur-lg">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between h-16">
+                <div
+                  className="flex items-center cursor-pointer"
+                  onClick={() => onViewChange("landing")}
+                >
+                  <LucidePlane className="h-8 w-8 text-emerald-500" />
+                  <div className="ml-2 flex flex-col">
+                    <span className="text-lg font-bold bg-gradient-to-r from-emerald-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent leading-tight">
+                      The ChitraHarsha
+                    </span>
+                    <span className="text-sm font-semibold text-emerald-100 tracking-widest">
+                      VIMANA
+                    </span>
+                  </div>
+                </div>
+                <div className="hidden md:block">
+                  <div className="ml-10 flex items-baseline space-x-4">
+                    <NavItem view="landing" icon={LucideGlobe2} label="Home" />
+                    <NavItem view="about" icon={LucideInfo} label="About" />
+                    <NavItem
+                      view="login"
+                      icon={LucideUserCircle}
+                      label="Login"
+                    />
+                  </div>
+                </div>
+                <div className="-mr-2 flex md:hidden">
+                  <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="text-slate-300 hover:text-emerald-400"
+                  >
+                    {isOpen ? <LucideX size={24} /> : <LucideMenu size={24} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+            {isOpen && (
+              <div className="md:hidden bg-slate-900 px-2 pt-2 pb-3 space-y-1 sm:px-3 border-b border-emerald-900/50">
+                <NavItem view="landing" icon={LucideGlobe2} label="Home" />
+                <NavItem view="about" icon={LucideInfo} label="About" />
+                <NavItem view="login" icon={LucideUserCircle} label="Login" />
+              </div>
+            )}
+          </nav>
+        );
+      };
+
+      const AboutPage = () => (
+        <div className="max-w-7xl mx-auto px-6 py-24">
+          <div className="text-center mb-16">
+            <h1 className="text-4xl font-bold text-white mb-4">
+              About The ChitraHarsha Vimana
+            </h1>
+            <p className="text-xl text-emerald-400 max-w-3xl mx-auto">
+              Redefining aviation through ancient wisdom and futuristic
+              technology.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <GlowCard>
+              <LucideLeaf className="h-12 w-12 text-emerald-500 mb-4" />
+              <h2 className="text-2xl font-bold text-white mb-2">
+                Our Green Mission
+              </h2>
+              <p className="text-slate-300">
+                Founded with the vision of becoming the world's first
+                carbon-negative transit hub, The ChitraHarsha Vimana utilizes
+                100% renewable energy sources.
+              </p>
+            </GlowCard>
+            <GlowCard>
+              <LucideCpu className="h-12 w-12 text-cyan-500 mb-4" />
+              <h2 className="text-2xl font-bold text-white mb-2">
+                Technology Core
+              </h2>
+              <p className="text-slate-300">
+                Powered by Indian-built supercomputing clusters and secured by
+                quantum-resistant blockchain, our operations are managed by
+                "Vimana AI".
+              </p>
+            </GlowCard>
+          </div>
+        </div>
+      );
+
+      const LoginPage = () => (
+        <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
+          <GlowCard className="w-full max-w-md">
+            <div className="text-center mb-8">
+              <LucidePlane className="mx-auto h-12 w-12 text-emerald-500" />
+              <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
+                Sign in to ChitraHarsha
+              </h2>
+              <p className="mt-2 text-sm text-slate-400 flex justify-center items-center">
+                <LucideLock size={14} className="mr-1" /> Secured by Blockchain
+                & Quantum-Ready Encryption
+              </p>
+            </div>
+            <form className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-300">
+                  Email address
+                </label>
+                <input
+                  type="email"
+                  className="mt-1 block w-full rounded-md bg-slate-900 border-slate-700 text-white focus:border-emerald-500 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  className="mt-1 block w-full rounded-md bg-slate-900 border-slate-700 text-white focus:border-emerald-500 px-3 py-2"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
+              >
+                Sign In
+              </button>
+            </form>
+          </GlowCard>
+        </div>
+      );
+
+      function App() {
+        const [currentView, setCurrentView] = useState("landing");
+
+        return (
+          <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-emerald-500/30 flex flex-col">
+            <Navbar onViewChange={setCurrentView} currentView={currentView} />
+
+            <main className="flex-grow">
+              {currentView === "landing" && (
+                <LandingPage onViewChange={setCurrentView} />
+              )}
+              {currentView === "about" && <AboutPage />}
+              {currentView === "login" && <LoginPage />}
+            </main>
+
+            <footer className="bg-slate-900 border-t border-slate-800 py-8 mt-12">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-500 text-sm">
+                <p className="mb-4">
+                  © 2025 ChitraHarsha VPK Ventures Pvt Ltd. All Rights Reserved.
+                  | Made in India 🇮🇳
+                </p>
+              </div>
+            </footer>
+          </div>
+        );
+      }
+
+      ReactDOM.render(<App />, document.getElementById("root"));
+    </script>
+  </body>
+</html>

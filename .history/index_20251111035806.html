@@ -1,0 +1,847 @@
+import React, { useState, useEffect, useRef } from 'react'; 
+import { initializeApp } from 'firebase/app';
+import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, query, where, updateDoc } from 'firebase/firestore';
+import { LucidePlane, LucideLeaf, LucideBrainCircuit, LucideShieldCheck, LucideCoins, LucideUsers, LucideQrCode, LucideBarChart3, LucideLogOut, LucideMenu, LucideX, LucideUserCircle, LucideBuilding2, LucideBriefcase, LucideGlobe2, LucideCpu, LucideMessageSquare, LucideKeyRound, LucideLanguages, LucideTrendingUp, LucideCreditCard, LucideLock, LucideInfo, LucideHelpCircle, LucideFileText, LucideShieldAlert, LucideActivity, LucideEye, LucideCheck } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend, AreaChart, Area, PieChart, Pie, Cell } from 'recharts';
+
+// --- FIREBASE INIT ---
+const firebaseConfig = JSON.parse(__firebase_config);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// --- MOCK DATA & CONSTANTS ---
+const DEPARTMENTS = [
+  'HR (Human Resources)', 'Finance', 'CEO Office', 'Brainstorming', 'Data Analyst', 'Data Scientist',
+  'R&D (Research & Dev)', 'Shareholders', 'Meeting Ops', 'CCTV Monitoring', 'Interior Design',
+  'Transportation', 'Emergency Response', 'Cleaning Staff'
+];
+
+const MOCK_BUDGET_DATA = [
+  { name: 'Jan', budget: 2.26, actual: 2.10 },
+  { name: 'Feb', budget: 2.26, actual: 2.30 },
+  { name: 'Mar', budget: 2.26, actual: 2.22 },
+];
+
+const GREEN_METRICS = [
+  { name: 'Mon', solar: 4000, recycled: 2400, carbonSaved: 2400 },
+  { name: 'Tue', solar: 3000, recycled: 1398, carbonSaved: 2210 },
+  { name: 'Wed', solar: 2000, recycled: 9800, carbonSaved: 2290 },
+  { name: 'Thu', solar: 2780, recycled: 3908, carbonSaved: 2000 },
+  { name: 'Fri', solar: 1890, recycled: 4800, carbonSaved: 2181 },
+  { name: 'Sat', solar: 2390, recycled: 3800, carbonSaved: 2500 },
+  { name: 'Sun', solar: 3490, recycled: 4300, carbonSaved: 2100 },
+];
+
+const SECURITY_DATA = [
+  { name: 'Safe Traffic', value: 98.5 },
+  { name: 'Threats Blocked', value: 1.5 },
+];
+const SECURITY_COLORS = ['#10b981', '#ef4444'];
+
+// --- COMPONENTS ---
+
+const GlowCard = ({ children, className = "" }) => (
+  <div className={`bg-slate-900/80 border border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)] rounded-xl backdrop-blur-md p-6 ${className}`}>
+    {children}
+  </div>
+);
+
+const CurrencyMonitor = () => {
+  const [rates, setRates] = useState([
+    { time: '10:00', INR: 83.5, CHC: 150.2 },
+    { time: '10:05', INR: 83.55, CHC: 151.5 },
+    { time: '10:10', INR: 83.48, CHC: 149.8 },
+    { time: '10:15', INR: 83.6, CHC: 153.0 },
+    { time: '10:20', INR: 83.52, CHC: 152.5 },
+  ]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRates(prev => {
+        const last = prev[prev.length - 1];
+        const newTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const newINR = Math.max(83, Math.min(84, last.INR + (Math.random() - 0.5) * 0.1));
+        const newCHC = Math.max(140, Math.min(160, last.CHC + (Math.random() - 0.5) * 2));
+        return [...prev.slice(1), { time: newTime, INR: newINR, CHC: newCHC }];
+      });
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <GlowCard>
+       <h3 className="text-lg font-medium leading-6 text-emerald-400 flex items-center mb-4">
+        <LucideTrendingUp className="mr-2" /> Live Currency Exchange (Vimana Forex)
+      </h3>
+      <div className="grid grid-cols-3 gap-4 mb-4 text-center">
+          <div className="bg-slate-800/50 p-2 rounded-lg">
+              <p className="text-xs text-slate-400">USD to INR</p>
+              <p className="text-white font-bold">₹{rates[rates.length-1].INR.toFixed(2)}</p>
+          </div>
+          <div className="bg-indigo-900/30 p-2 rounded-lg border border-indigo-500/30">
+              <p className="text-xs text-indigo-300">1 CHC (Crypto)</p>
+              <p className="text-indigo-100 font-bold">${rates[rates.length-1].CHC.toFixed(2)}</p>
+          </div>
+           <div className="bg-slate-800/50 p-2 rounded-lg">
+              <p className="text-xs text-slate-400">EUR to INR</p>
+              <p className="text-white font-bold">₹90.45</p>
+          </div>
+      </div>
+      <div className="h-40 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={rates}>
+            <defs>
+              <linearGradient id="colorCHC" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8}/>
+                <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+            <XAxis dataKey="time" stroke="#94a3b8" tick={{fontSize: 12}} />
+            <YAxis domain={['auto', 'auto']} hide />
+            <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #6366f1' }} />
+            <Area type="monotone" dataKey="CHC" stroke="#818cf8" fillOpacity={1} fill="url(#colorCHC)" name="CHC Crypto Value ($)" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </GlowCard>
+  );
+};
+
+const Navbar = ({ user, role, onLogout, onViewChange, currentView }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const NavItem = ({ view, icon: Icon, label }) => (
+    <button
+      onClick={() => { onViewChange(view); setIsOpen(false); }}
+      className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${currentView === view ? 'bg-emerald-500/20 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]' : 'hover:bg-slate-800 text-slate-300'}`}
+    >
+      <Icon size={18} />
+      <span>{label}</span>
+    </button>
+  );
+
+  return (
+    <nav className="bg-slate-950/90 border-b border-emerald-900/50 sticky top-0 z-50 backdrop-blur-lg">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex items-center cursor-pointer" onClick={() => onViewChange('landing')}>
+            <LucidePlane className="h-8 w-8 text-emerald-500" />
+            <div className="ml-2 flex flex-col">
+                <span className="text-lg font-bold bg-gradient-to-r from-emerald-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent leading-tight">
+                The ChitraHarsha
+                </span>
+                 <span className="text-sm font-semibold text-emerald-100 tracking-widest">
+                VIMANA
+                </span>
+            </div>
+          </div>
+          <div className="hidden md:block">
+            <div className="ml-10 flex items-baseline space-x-4">
+              <NavItem view="landing" icon={LucideGlobe2} label="Home" />
+              <NavItem view="about" icon={LucideInfo} label="About" />
+              {!user && <NavItem view="login" icon={LucideUserCircle} label="Login / Register" />}
+              {user && role === 'traveler' && <NavItem view="traveler" icon={LucidePlane} label="My Flights" />}
+              {user && role === 'applicant' && <NavItem view="career" icon={LucideBriefcase} label="Career Portal" />}
+              {user && role === 'admin' && <NavItem view="admin" icon={LucideBuilding2} label="Admin Ops" />}
+              {user && <NavItem view="premium" icon={LucideCoins} label="Premium" />}
+              {user && (
+                <button onClick={onLogout} className="flex items-center space-x-2 px-4 py-2 rounded-lg hover:bg-red-900/20 text-red-400 transition-all ml-4">
+                  <LucideLogOut size={18} />
+                  <span>Logout</span>
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="-mr-2 flex md:hidden">
+            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-300 hover:text-emerald-400">
+              {isOpen ? <LucideX size={24} /> : <LucideMenu size={24} />}
+            </button>
+          </div>
+        </div>
+      </div>
+      {isOpen && (
+        <div className="md:hidden bg-slate-900 px-2 pt-2 pb-3 space-y-1 sm:px-3 border-b border-emerald-900/50">
+           <NavItem view="landing" icon={LucideGlobe2} label="Home" />
+           <NavItem view="about" icon={LucideInfo} label="About" />
+            {!user && <NavItem view="login" icon={LucideUserCircle} label="Login" />}
+            {user && role === 'traveler' && <NavItem view="traveler" icon={LucidePlane} label="Traveler" />}
+            {user && role === 'applicant' && <NavItem view="career" icon={LucideBriefcase} label="Career" />}
+            {user && role === 'admin' && <NavItem view="admin" icon={LucideBuilding2} label="Admin" />}
+            {user && <NavItem view="premium" icon={LucideCoins} label="Premium" />}
+            {user && <button onClick={onLogout} className="w-full text-left flex items-center space-x-2 px-4 py-2 rounded-lg text-red-400 hover:bg-slate-800"> <LucideLogOut size={18} /> <span>Logout</span></button>}
+        </div>
+      )}
+    </nav>
+  );
+};
+
+const AIChatbot = ({ user }) => {
+  const [messages, setMessages] = useState([{ role: 'system', text: "Namaste! I am Vimana AI. How can I assist your sustainable journey today?" }]);
+  const [input, setInput] = useState('');
+  const [language, setLanguage] = useState('EN');
+  const chatEndRef = useRef(null);
+
+  useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+
+  const handleSend = async () => {
+    if (!input.trim()) return;
+    const userMsg = { role: 'user', text: input };
+    setMessages(prev => [...prev, userMsg]);
+    setInput('');
+
+    setTimeout(() => {
+      let aiResponse = "I'm processing your request using our advanced green-energy servers.";
+      const prefix = language === 'HI' ? "[Hindi Transcript] " : language === 'SA' ? "[Sanskrit Transcript] " : "";
+
+      if (input.toLowerCase().includes('flight')) aiResponse = `${prefix}All flights today are operating on 40% Sustainable Aviation Fuel. Which destination are you checking?`;
+      else if (input.toLowerCase().includes('job') || input.toLowerCase().includes('career')) aiResponse = `${prefix}Please visit our Career Portal to view open positions in HR, Finance, and Data Science.`;
+      else if (input.toLowerCase().includes('green') || input.toLowerCase().includes('eco')) aiResponse = `${prefix}Our terminal is currently 85% solar powered. Thank you for choosing an eco-friendly transit hub.`;
+      else if (input.toLowerCase().includes('security') || input.toLowerCase().includes('safe')) aiResponse = `${prefix}Your session is secured by Quantum-Resistant Encryption. No active threats detected on your connection.`;
+      else aiResponse = `${prefix}I am connected to the ChitraHarsha secure cloud. How may I help?`;
+
+      setMessages(prev => [...prev, { role: 'system', text: aiResponse }]);
+    }, 1000);
+  };
+
+  return (
+    <GlowCard className="h-[500px] flex flex-col relative overflow-hidden">
+      <div className="absolute top-2 right-2 flex items-center space-x-1 bg-slate-950/50 px-2 py-1 rounded-full border border-indigo-500/30 animate-pulse">
+          <LucideShieldCheck size={10} className="text-indigo-400"/>
+          <span className="text-[10px] text-indigo-300">Vimana Shield Active</span>
+      </div>
+
+      <div className="flex items-center justify-between mb-4 border-b border-slate-700 pb-2 mt-4">
+        <div className="flex items-center text-emerald-400">
+           <LucideBrainCircuit className="mr-2" />
+           <h3 className="font-bold">Vimana AI Live</h3>
+        </div>
+        <div className="flex items-center space-x-2">
+             <LucideLanguages size={16} className="text-slate-400"/>
+             <select value={language} onChange={(e) => setLanguage(e.target.value)} className="bg-slate-950 text-xs text-slate-300 border border-slate-700 rounded px-1">
+                 <option value="EN">English</option>
+                 <option value="HI">Hindi</option>
+                 <option value="SA">Sanskrit</option>
+             </select>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto space-y-4 p-2 custom-scrollbar">
+        {messages.map((msg, idx) => (
+          <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div className={`max-w-[80%] p-3 rounded-2xl ${msg.role === 'user' ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-slate-700 text-slate-200 rounded-bl-none'}`}>
+              {msg.text}
+            </div>
+          </div>
+        ))}
+        <div ref={chatEndRef} />
+      </div>
+      <div className="mt-4 flex border-t border-slate-700 pt-4">
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+          placeholder={`Ask in ${language === 'EN' ? 'English' : language === 'HI' ? 'Hindi' : 'Sanskrit'}...`}
+          className="flex-1 bg-slate-950 border border-slate-700 rounded-l-lg px-4 py-2 text-slate-200 focus:outline-none focus:border-emerald-500"
+        />
+        <button onClick={handleSend} className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-r-lg transition-colors">
+          <LucideMessageSquare size={20} />
+        </button>
+      </div>
+    </GlowCard>
+  );
+};
+
+// --- NEW SECTION PAGES (About, FAQ, Legal) ---
+
+const AboutPage = () => (
+    <div className="max-w-7xl mx-auto px-6 py-24">
+        <div className="text-center mb-16">
+            <h1 className="text-4xl font-bold text-white mb-4">About The ChitraHarsha Vimana</h1>
+            <p className="text-xl text-emerald-400 max-w-3xl mx-auto">Redefining aviation through ancient wisdom and futuristic technology.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <GlowCard>
+                <LucideLeaf className="h-12 w-12 text-emerald-500 mb-4"/>
+                <h2 className="text-2xl font-bold text-white mb-2">Our Green Mission</h2>
+                <p className="text-slate-300">
+                    Founded with the vision of becoming the world's first carbon-negative transit hub, The ChitraHarsha Vimana utilizes 100% renewable energy sources. From solar-paneled runways to waste-to-biofuel reactors, every inch of our facility is designed to heal the planet while connecting its people.
+                </p>
+            </GlowCard>
+            <GlowCard>
+                <LucideCpu className="h-12 w-12 text-cyan-500 mb-4"/>
+                <h2 className="text-2xl font-bold text-white mb-2">Technology Core</h2>
+                <p className="text-slate-300">
+                    Powered by Indian-built supercomputing clusters and secured by quantum-resistant blockchain, our operations are managed by "Vimana AI". We merge bleeding-edge NLP and predictive ML to ensure zero-delay operations and personalized passenger experiences.
+                </p>
+            </GlowCard>
+        </div>
+    </div>
+);
+
+const FAQPage = () => {
+    const faqs = [
+        { q: "How do I apply for a job at Vimana?", a: "Navigate to the 'Career Portal' after creating your Vimana ID. Select your desired department (e.g., HR, Data Science) and complete the AI-driven preliminary interview." },
+        { q: "Is my personal data secure?", a: "Absolutely. We use military-grade, quantum-resistant encryption and store data on Indian Government-compliant cloud servers in adherence with the DPDP Act 2023." },
+        { q: "Can I pay for flights using Cryptocurrency?", a: "Yes, premium members can use our native 'CHC Coin', Bitcoin, or Ethereum for bookings and terminal services via Vimana Forex." },
+        { q: "What is the 'Green Mile' program?", a: "Every mile you fly with us earns you 'Green Miles', which can be redeemed for carbon offset certifications or planting trees in your name." },
+    ];
+    return (
+        <div className="max-w-4xl mx-auto px-6 py-24">
+            <h1 className="text-3xl font-bold text-white mb-12 text-center"><LucideHelpCircle className="inline-block mr-2 text-emerald-400"/> Frequently Asked Questions</h1>
+            <div className="space-y-6">
+                {faqs.map((faq, i) => (
+                    <GlowCard key={i} className="hover:border-emerald-400 transition-colors">
+                        <h3 className="text-xl font-semibold text-emerald-100 mb-2">{faq.q}</h3>
+                        <p className="text-slate-400">{faq.a}</p>
+                    </GlowCard>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+const PrivacyPolicyPage = () => (
+    <div className="max-w-4xl mx-auto px-6 py-24 text-slate-300">
+        <h1 className="text-3xl font-bold text-white mb-8"><LucideLock className="inline-block mr-2 text-emerald-400"/> Privacy Policy</h1>
+        <GlowCard className="prose prose-invert max-w-none">
+            <h3>1. Data Collection & Usage (DPDP Act 2023 Compliance)</h3>
+            <p>The ChitraHarsha Vimana collects minimal personal data required for aviation security and personalized services. This includes Name, Contact Details, and Aadhaar/Passport numbers for government-mandated verification. All data is processed within India on secure government-approved cloud infrastructure.</p>
+            <h3>2. Dark Web & Threat Monitoring</h3>
+            <p>We actively monitor standard and dark web channels for any potential breaches of our user credentials. Our 'Vimana Shield' system employs continuous phishing detection algorithms to protect user sessions.</p>
+            <h3>3. User Rights</h3>
+            <p>As per the Digital Personal Data Protection Act 2023, you have the right to access, correct, or erase your data from our systems at any time via the User Dashboard.</p>
+        </GlowCard>
+    </div>
+);
+
+const TermsPage = () => (
+    <div className="max-w-4xl mx-auto px-6 py-24 text-slate-300">
+        <h1 className="text-3xl font-bold text-white mb-8"><LucideFileText className="inline-block mr-2 text-emerald-400"/> Terms & Conditions</h1>
+        <GlowCard className="prose prose-invert max-w-none">
+             <h3>1. Acceptance of Terms</h3>
+             <p>By accessing The ChitraHarsha Vimana platform, you agree to be bound by these terms and all applicable Indian laws, including DGCA regulations.</p>
+             <h3>2. Virtual ID Usage</h3>
+             <p>Your 'Vimana ID' is a non-transferable digital secure key. Sharing your credentials may result in immediate suspension of flight privileges.</p>
+             <h3>3. Cryptocurrency Transactions</h3>
+             <p>Transactions made using CHC Coin or other crypto assets are irreversible and subject to current market valuation as displayed on the Vimana Forex monitor. Regulatory changes by RBI/SEBI may affect these services.</p>
+        </GlowCard>
+    </div>
+);
+
+// 5. LANDING PAGE
+const LandingPage = ({ onViewChange }) => (
+  <div className="min-h-screen">
+    {/* Hero */}
+    <div className="relative overflow-hidden bg-slate-950 py-24 sm:py-32">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1636899096220-71394806549d?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-10"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent"></div>
+      <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent animate-gradient-x">
+            The ChitraHarsha Vimana
+          </h1>
+          <p className="mt-4 text-xl text-emerald-100">Future-Ready. Eco-Powered. India First.</p>
+          <p className="mt-6 text-lg leading-8 text-slate-300">
+            Experience the world's first 100% Green Energy airport managed by advanced Quantum-ready AI.
+            Seamless travel, secure careers, and sustainable operations.
+          </p>
+          <div className="mt-10 flex items-center justify-center gap-x-6">
+            <button onClick={() => onViewChange('login')} className="rounded-full bg-emerald-500 px-8 py-3.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:bg-emerald-400 transition-all hover:scale-105 flex items-center">
+              <LucideUserCircle className="mr-2" size={20}/> Get Vimana ID
+            </button>
+             <button onClick={() => onViewChange('login')} className="rounded-full bg-slate-800 px-8 py-3.5 text-sm font-semibold text-white border border-slate-600 hover:bg-slate-700 transition-all flex items-center">
+              <LucideBriefcase className="mr-2" size={20}/> Apply for Jobs
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Features Grid */}
+    <div id="features" className="py-24 bg-slate-900">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+                 <h2 className="text-base font-semibold leading-7 text-emerald-400">Commercial Ready & Secure</h2>
+                 <p className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl mb-6">
+                    Innovative Technologies for a Greener Tomorrow
+                 </p>
+                 <dl className="space-y-10 lg:max-w-none">
+                    <div className="relative pl-9">
+                        <dt className="inline font-semibold text-white">
+                            <LucideLeaf className="absolute left-1 top-1 h-5 w-5 text-emerald-400" />
+                            Green Resources First.
+                        </dt>
+                        <dd className="inline ml-2 text-slate-400">Powered by onsite solar farms and waste-to-energy plants.</dd>
+                    </div>
+                    <div className="relative pl-9">
+                        <dt className="inline font-semibold text-white">
+                            <LucideCpu className="absolute left-1 top-1 h-5 w-5 text-cyan-400" />
+                            Advanced AI/ML Core.
+                        </dt>
+                        <dd className="inline ml-2 text-slate-400">NLP-driven operations and "Vimana AI" live interactive assistance.</dd>
+                    </div>
+                     <div className="relative pl-9">
+                        <dt className="inline font-semibold text-white">
+                            <LucideShieldCheck className="absolute left-1 top-1 h-5 w-5 text-indigo-400" />
+                            Regulatory Compliant.
+                        </dt>
+                        <dd className="inline ml-2 text-slate-400">Adherence to Indian DGCA guidelines and DPDP Act 2023.</dd>
+                    </div>
+                 </dl>
+            </div>
+            <div>
+                <CurrencyMonitor />
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// 6. AUTHENTICATION & REGISTRATION
+const Auth = ({ onLogin }) => {
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [roleType, setRoleType] = useState('traveler');
+  const [formData, setFormData] = useState({ email: '', password: '', name: '', department: DEPARTMENTS[0], aadhaar: '', otp: '' });
+  const [otpSent, setOtpSent] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSendOTP = () => {
+      if(!formData.email) { setError("Please enter email first"); return; }
+      setLoading(true);
+      setTimeout(() => {
+          setOtpSent(true);
+          setLoading(false);
+          alert("Simulation: OTP sent to email. Use 123456");
+      }, 1500);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (isRegistering && otpSent && formData.otp !== '123456') { setError("Invalid OTP"); return; }
+
+    setLoading(true);
+    try {
+      let userCredential;
+      if (isRegistering) {
+        userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
+        await updateProfile(userCredential.user, { displayName: formData.name });
+        await setDoc(doc(db, "users", userCredential.user.uid), {
+          uid: userCredential.user.uid,
+          name: formData.name,
+          email: formData.email,
+          role: roleType === 'company' ? 'admin' : roleType,
+          department: roleType === 'applicant' ? formData.department : null,
+          aadhaar: formData.aadhaar || null,
+          createdAt: new Date(),
+          virtualID: `VH-${Math.floor(Math.random() * 100000)}`,
+          isPremium: false
+        });
+      } else {
+        userCredential = await signInWithEmailAndPassword(auth, formData.email, formData.password);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
+      <GlowCard className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <LucidePlane className="mx-auto h-12 w-12 text-emerald-500" />
+          <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
+            {isRegistering ? 'Create Vimana ID' : 'Sign in to ChitraHarsha'}
+          </h2>
+          <p className="mt-2 text-sm text-slate-400 flex justify-center items-center">
+            <LucideLock size={14} className="mr-1"/> Secured by Blockchain & Quantum-Ready Encryption
+          </p>
+        </div>
+
+        {isRegistering && (
+           <div className="flex justify-center space-x-2 mb-6 bg-slate-900 p-1 rounded-full">
+             {['traveler', 'applicant', 'company'].map((r) => (
+               <button key={r} onClick={() => setRoleType(r)} className={`flex-1 px-3 py-2 text-xs uppercase tracking-wider rounded-full transition-all ${roleType === r ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`}>
+                 {r}
+               </button>
+             ))}
+           </div>
+        )}
+
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          {isRegistering && (
+             <div>
+              <label className="block text-sm font-medium text-slate-300">Full Name</label>
+              <input required type="text" className="mt-1 block w-full rounded-md bg-slate-900 border-slate-700 text-white focus:border-emerald-500 px-3 py-2"
+                value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
+            </div>
+          )}
+
+          {isRegistering && roleType === 'applicant' && (
+            <div>
+              <label className="block text-sm font-medium text-slate-300">Select Department (Job Role)</label>
+              <select className="mt-1 block w-full rounded-md bg-slate-900 border-slate-700 text-white focus:border-emerald-500 px-3 py-2"
+                 value={formData.department} onChange={(e) => setFormData({...formData, department: e.target.value})}>
+                  {DEPARTMENTS.map(dep => <option key={dep} value={dep}>{dep}</option>)}
+              </select>
+            </div>
+          )}
+
+          {isRegistering && (roleType === 'applicant' || roleType === 'company') && (
+             <div>
+              <label className="block text-sm font-medium text-slate-300">Aadhaar/PAN (Govt Compliance)</label>
+              <input required type="text" className="mt-1 block w-full rounded-md bg-slate-900 border-slate-700 text-white px-3 py-2"
+                value={formData.aadhaar} onChange={(e) => setFormData({...formData, aadhaar: e.target.value})} />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300">Email address</label>
+            <input required type="email" className="mt-1 block w-full rounded-md bg-slate-900 border-slate-700 text-white focus:border-emerald-500 px-3 py-2"
+              value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300">Password</label>
+            <input required type="password" className="mt-1 block w-full rounded-md bg-slate-900 border-slate-700 text-white focus:border-emerald-500 px-3 py-2"
+               value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} />
+          </div>
+
+          {isRegistering && !otpSent && (
+              <button type="button" onClick={handleSendOTP} disabled={loading} className="w-full py-2 px-4 border border-emerald-500/50 text-emerald-400 rounded-md hover:bg-emerald-500/10 transition-all">
+                  {loading ? 'Sending...' : 'Verify Email (Send OTP)'}
+              </button>
+          )}
+
+          {isRegistering && otpSent && (
+             <div className="animate-fadeIn">
+              <label className="block text-sm font-medium text-emerald-400">Enter OTP</label>
+              <input required type="text" placeholder="6-digit OTP" className="mt-1 block w-full rounded-md bg-slate-900 border-emerald-500 text-white px-3 py-2"
+                value={formData.otp} onChange={(e) => setFormData({...formData, otp: e.target.value})} />
+            </div>
+          )}
+
+          {error && <p className="text-red-500 text-sm">{error}</p>}
+
+          <button disabled={loading || (isRegistering && !otpSent)} type="submit" className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed">
+            {loading ? 'Processing...' : (isRegistering ? 'Complete Secure Registration' : 'Sign In')}
+          </button>
+
+          {!isRegistering && (
+              <button type="button" className="w-full flex justify-center items-center py-2 px-4 border border-slate-700 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 transition-all">
+                  <LucideKeyRound size={16} className="mr-2" /> Sign in with Passkey
+              </button>
+          )}
+        </form>
+
+        <div className="mt-6 text-center">
+          <button onClick={() => { setIsRegistering(!isRegistering); setOtpSent(false); setError(''); }} className="text-sm text-emerald-400 hover:text-emerald-300">
+            {isRegistering ? 'Already have a Vimana ID? Sign in' : 'New user? Create Vimana ID'}
+          </button>
+        </div>
+      </GlowCard>
+    </div>
+  );
+};
+
+// 7. PREMIUM UPGRADE
+const PremiumUpgrade = ({ userProfile }) => {
+    const handleUpgrade = (method) => {
+        alert(`Simulating ${method} transaction for Premium Upgrade. Redirecting to secure gateway...`);
+    };
+
+    return (
+        <div className="max-w-4xl mx-auto px-4 py-12">
+            <div className="text-center mb-12">
+                <h1 className="text-3xl font-bold text-white bg-gradient-to-r from-amber-200 to-yellow-500 bg-clip-text text-transparent">
+                    Upgrade to Vimana Gold
+                </h1>
+                <p className="text-slate-400 mt-2">Unlock zero-carbon priority boarding, advanced AI features, and 2x Crypto rewards.</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8">
+                <GlowCard className="border-slate-700 hover:border-emerald-500 transition-all cursor-pointer" >
+                    <div className="text-center space-y-4" onClick={() => handleUpgrade('UPI (The ChitraHarsha VPK Pay)')}>
+                        <LucideCreditCard size={48} className="mx-auto text-emerald-400" />
+                        <h3 className="text-xl font-bold text-white">Pay with UPI</h3>
+                        <p className="text-slate-400">Powered by The ChitraHarsha VPK Pay</p>
+                        <p className="text-2xl font-bold text-white">₹999 <span className="text-sm font-normal text-slate-500">/ year</span></p>
+                        <button className="w-full py-2 bg-emerald-600 rounded-lg text-white font-semibold">Select UPI Plan</button>
+                    </div>
+                </GlowCard>
+
+                <GlowCard className="border-slate-700 hover:border-indigo-500 transition-all cursor-pointer">
+                    <div className="text-center space-y-4" onClick={() => handleUpgrade('Crypto (CHC Coin)')}>
+                        <LucideCoins size={48} className="mx-auto text-indigo-400" />
+                        <h3 className="text-xl font-bold text-white">Pay with Crypto</h3>
+                        <p className="text-slate-400">Accepted: BTC, ETH, or CHC Coin</p>
+                        <p className="text-2xl font-bold text-white">15 CHC <span className="text-sm font-normal text-slate-500">/ year</span></p>
+                        <button className="w-full py-2 bg-indigo-600 rounded-lg text-white font-semibold">Select Crypto Plan</button>
+                    </div>
+                </GlowCard>
+            </div>
+        </div>
+    );
+};
+
+// 8. DASHBOARDS
+const AdminDashboard = ({ userProfile }) => (
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-white">Command Center: {userProfile?.name}</h1>
+        <span className="px-3 py-1 bg-red-900/30 text-red-400 border border-red-500/50 rounded-full text-sm flex items-center">
+            <LucideShieldCheck size={14} className="mr-1" /> Admin Clearance
+        </span>
+    </div>
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <GlowCard className="flex items-center">
+        <div className="p-3 rounded-full bg-indigo-900/50 text-indigo-400 mr-4"><LucideUsers size={24} /></div>
+        <div><p className="text-sm font-medium text-slate-400">Total Employees</p><p className="text-2xl font-semibold text-white">330</p></div>
+      </GlowCard>
+      <GlowCard className="flex items-center">
+        <div className="p-3 rounded-full bg-emerald-900/50 text-emerald-400 mr-4"><LucideCoins size={24} /></div>
+        <div><p className="text-sm font-medium text-slate-400">Monthly Budget</p><p className="text-2xl font-semibold text-white">₹ 2.26 Cr</p></div>
+      </GlowCard>
+       <GlowCard className="flex items-center">
+        <div className="p-3 rounded-full bg-cyan-900/50 text-cyan-400 mr-4"><LucideQrCode size={24} /></div>
+        <div><p className="text-sm font-medium text-slate-400">Virtual IDs Active</p><p className="text-2xl font-semibold text-white">328 / 330</p></div>
+      </GlowCard>
+    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <GlowCard className="col-span-2">
+            <h3 className="text-lg font-medium text-slate-200 mb-4 flex items-center"><LucideBarChart3 className="mr-2"/> Departmental Budget vs Actual</h3>
+             <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={MOCK_BUDGET_DATA}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                    <XAxis dataKey="name" stroke="#94a3b8" />
+                    <YAxis stroke="#94a3b8" />
+                    <Tooltip cursor={{fill: '#1e293b'}} contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #059669' }}/>
+                    <Bar dataKey="budget" name="Budget (Cr)" fill="#0ea5e9" />
+                    <Bar dataKey="actual" name="Actual Spent (Cr)" fill="#10b981" />
+                </BarChart>
+            </ResponsiveContainer>
+        </GlowCard>
+        {/* New Security Ops Widget */}
+        <GlowCard>
+            <h3 className="text-lg font-medium text-red-400 mb-4 flex items-center"><LucideShieldAlert className="mr-2"/> Threat Monitor</h3>
+            <div className="h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                        <Pie data={SECURITY_DATA} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                            {SECURITY_DATA.map((entry, index) => (<Cell key={`cell-${index}`} fill={SECURITY_COLORS[index % SECURITY_COLORS.length]} />))}
+                        </Pie>
+                         <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #ef4444' }} />
+                    </PieChart>
+                </ResponsiveContainer>
+            </div>
+            <div className="text-center space-y-2 text-sm">
+                <p className="text-emerald-500"><LucideCheck size={14} className="inline mr-1"/> Malware: 0 Detected</p>
+                <p className="text-emerald-500"><LucideCheck size={14} className="inline mr-1"/> Phishing Attempts: Blocked</p>
+                <p className="text-indigo-400 animate-pulse"><LucideActivity size={14} className="inline mr-1"/> Dark Web Scan: Active</p>
+            </div>
+        </GlowCard>
+    </div>
+    <GreenOpsWidget />
+  </div>
+);
+
+const TravelerDashboard = ({ userProfile }) => {
+    const [currencyMode, setCurrencyMode] = useState('INR');
+    const [flights] = useState([
+        { id: 'VH-101', dest: 'Mumbai (BOM)', status: 'On Time', gate: 'A4', ecoScore: '92%' },
+        { id: 'VH-204', dest: 'Delhi (DEL)', status: 'Boarding', gate: 'B2', ecoScore: '88%' },
+    ]);
+
+    return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+                 <GlowCard>
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-xl font-bold text-white flex items-center"><LucidePlane className="mr-2 text-emerald-400" /> My Sustainable Flights</h2>
+                        <div className="flex bg-slate-900 rounded-lg p-1 border border-slate-700">
+                             <button onClick={()=>setCurrencyMode('INR')} className={`px-3 py-1 text-xs rounded-md ${currencyMode==='INR' ? 'bg-emerald-600 text-white' : 'text-slate-400'}`}>INR</button>
+                             <button onClick={()=>setCurrencyMode('CRYPTO')} className={`px-3 py-1 text-xs rounded-md ${currencyMode==='CRYPTO' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}>CRYPTO</button>
+                        </div>
+                    </div>
+                    <table className="min-w-full divide-y divide-slate-800">
+                        <thead className="bg-slate-900/50">
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase">Flight</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase">Dest</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-emerald-400 uppercase">Eco Score</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800">
+                            {flights.map((flight) => (
+                                <tr key={flight.id}>
+                                    <td className="px-6 py-4 text-sm font-medium text-white">{flight.id}</td>
+                                    <td className="px-6 py-4 text-sm text-slate-300">{flight.dest}</td>
+                                    <td className="px-6 py-4 text-sm text-emerald-400">{flight.ecoScore}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </GlowCard>
+                <CurrencyMonitor />
+            </div>
+            <div className="space-y-6">
+                 <GlowCard className="text-center">
+                     <div className="inline-flex p-4 bg-slate-950 rounded-full border-2 border-emerald-500/50 mb-4">
+                        <LucideQrCode size={60} className="text-white opacity-80" />
+                     </div>
+                     <h3 className="text-xl font-bold text-white">{userProfile?.name}</h3>
+                     <p className="text-emerald-400 font-mono">{userProfile?.virtualID || 'VH-PENDING'}</p>
+                     <p className="text-slate-500 text-sm mt-2">Blockchain Verified Traveler ID</p>
+                 </GlowCard>
+                 <AIChatbot user={userProfile} />
+            </div>
+        </div>
+    )
+};
+
+const ApplicantDashboard = ({ userProfile }) => (
+     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-12">
+            <h1 className="text-3xl font-bold text-white">Career Application Status</h1>
+            <p className="text-slate-400 mt-2">Role: <span className="text-emerald-400">{userProfile?.department}</span></p>
+        </div>
+        <div className="max-w-3xl mx-auto space-y-8">
+            <div className="relative">
+                <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div className="w-full border-t border-slate-700"></div>
+                </div>
+                <div className="relative flex justify-between">
+                    <div className="bg-slate-950 px-2"><span className="h-8 w-8 rounded-full bg-emerald-600 flex items-center justify-center ring-8 ring-slate-950"><LucideCheck size={16} className="text-white"/></span></div>
+                    <div className="bg-slate-950 px-2"><span className="h-8 w-8 rounded-full bg-emerald-600 flex items-center justify-center ring-8 ring-slate-950"><LucideCheck size={16} className="text-white"/></span></div>
+                    <div className="bg-slate-950 px-2"><span className="h-8 w-8 rounded-full bg-yellow-500 flex items-center justify-center ring-8 ring-slate-950 animate-pulse"><span className="h-2.5 w-2.5 bg-white rounded-full"></span></span></div>
+                    <div className="bg-slate-950 px-2"><span className="h-8 w-8 rounded-full bg-slate-700 flex items-center justify-center ring-8 ring-slate-950"></span></div>
+                </div>
+                 <div className="flex justify-between text-xs text-slate-400 mt-2">
+                    <span>Registered</span>
+                    <span>Doc Verification</span>
+                    <span>AI Interview</span>
+                    <span>Final Offer</span>
+                </div>
+            </div>
+
+            <GlowCard className="text-center py-12">
+                 <LucideBrainCircuit size={48} className="mx-auto text-cyan-400 mb-4" />
+                 <h3 className="text-xl font-semibold text-white">AI Preliminary Interview</h3>
+                 <p className="text-slate-300 mb-6">Your automated interview with Vimana AI is ready. It will take approximately 15 minutes.</p>
+                 <button className="px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white font-medium rounded-lg transition-colors">
+                    Start Interview Now
+                 </button>
+            </GlowCard>
+        </div>
+     </div>
+);
+
+const GreenOpsWidget = () => (
+    <GlowCard>
+      <h3 className="text-lg font-medium leading-6 text-emerald-400 flex items-center mb-4">
+        <LucideLeaf className="mr-2" /> Real-time Green Metrics
+      </h3>
+      <div className="h-64 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={GREEN_METRICS}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+            <XAxis dataKey="name" stroke="#94a3b8" />
+            <YAxis stroke="#94a3b8" />
+            <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #059669' }} />
+            <Legend />
+            <Line type="monotone" dataKey="solar" name="Solar Energy (kWh)" stroke="#10b981" activeDot={{ r: 8 }} />
+            <Line type="monotone" dataKey="carbonSaved" name="CO2 Saved (kg)" stroke="#06b6d4" />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </GlowCard>
+);
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
+  const [currentView, setCurrentView] = useState('landing'); // landing, login, traveler, admin, career, premium, about, faq, privacy, terms
+  const [loadingAuth, setLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        try {
+            const docSnap = await getDoc(doc(db, "users", currentUser.uid));
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                setUserProfile(data);
+                if (['login', 'landing', 'about', 'faq', 'privacy', 'terms'].includes(currentView)) {
+                     if (data.role === 'admin') setCurrentView('admin');
+                     else if (data.role === 'applicant') setCurrentView('career');
+                     else setCurrentView('traveler');
+                }
+            }
+        } catch (e) { console.error("Profile fetch error", e); }
+      } else {
+          setUserProfile(null);
+          if (!['landing', 'about', 'faq', 'privacy', 'terms', 'login'].includes(currentView)) {
+              setCurrentView('landing');
+          }
+      }
+      setLoadingAuth(false);
+    });
+    return () => unsubscribe();
+  }, [auth]);
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    setCurrentView('landing');
+  };
+
+  if (loadingAuth) return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-emerald-500 animate-pulse">Initializing ChitraHarsha Protocols...</div>;
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-emerald-500/30 flex flex-col">
+      <Navbar user={user} role={userProfile?.role} onLogout={handleLogout} onViewChange={setCurrentView} currentView={currentView} />
+
+      <main className="flex-grow">
+        {currentView === 'landing' && <LandingPage onViewChange={setCurrentView} />}
+        {currentView === 'about' && <AboutPage />}
+        {currentView === 'faq' && <FAQPage />}
+        {currentView === 'privacy' && <PrivacyPolicyPage />}
+        {currentView === 'terms' && <TermsPage />}
+        {currentView === 'login' && <Auth onLogin={() => {}} />}
+        {currentView === 'admin' && user && <AdminDashboard userProfile={userProfile} />}
+        {currentView === 'traveler' && user && <TravelerDashboard userProfile={userProfile} />}
+        {currentView === 'career' && user && <ApplicantDashboard userProfile={userProfile} />}
+        {currentView === 'premium' && user && <PremiumUpgrade userProfile={userProfile} />}
+      </main>
+
+      <footer className="bg-slate-900 border-t border-slate-800 py-8 mt-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-500 text-sm">
+              <div className="mb-6 flex items-center justify-center space-x-4 bg-slate-950/50 py-2 rounded-full max-w-md mx-auto border border-indigo-900/50">
+                  <LucideEye size={16} className="text-emerald-500 animate-pulse"/>
+                  <span className="text-slate-400">Security Status:</span>
+                  <span className="text-emerald-400 font-medium">All Systems Nominal</span>
+                  <span className="text-xs px-2 py-0.5 bg-indigo-900/50 text-indigo-300 rounded-full">Dark Web: Clean</span>
+                  <span className="text-xs px-2 py-0.5 bg-indigo-900/50 text-indigo-300 rounded-full">Phishing: 0</span>
+              </div>
+              <p className="mb-4">© 2025 ChitraHarsha VPK Ventures Pvt Ltd. All Rights Reserved. | Made in India 🇮🇳</p>
+              <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+                  <button onClick={() => setCurrentView('privacy')} className="hover:text-emerald-400 transition-colors">Privacy Policy (DPDP Act 2023)</button>
+                  <button onClick={() => setCurrentView('terms')} className="hover:text-emerald-400 transition-colors">Terms of Service</button>
+                  <button onClick={() => setCurrentView('faq')} className="hover:text-emerald-400 transition-colors">FAQs</button>
+                  <span className="text-slate-600">|</span>
+                  <span className="hover:text-emerald-400 cursor-help" title="Compliant with Directorate General of Civil Aviation">DGCA Compliant</span>
+                  <span className="hover:text-emerald-400 cursor-help" title="ISO 14001 Certified">Green Initiative</span>
+              </div>
+          </div>
+      </footer>
+    </div>
+  );
+}
